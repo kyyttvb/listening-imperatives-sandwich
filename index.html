@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listening: Make a BLT Sandwich!</title>
+<link rel="icon" type="image/png" href="favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #FF5E7E;
+      --secondary: #4D96FF;
+      --success: #2EC4B6;
+      --warning: #FFB020;
+      --danger: #FF4D4D;
+      --bg-gradient: linear-gradient(135deg, #FFF5E6 0%, #E8F5FF 50%, #FFE9F3 100%);
+      --card-bg: #FFFFFF;
+      --text: #2B2D42;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Floating colorful blobs */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      z-index: -1;
+      filter: blur(45px);
+      opacity: 0.55;
+      animation: float 10s infinite alternate ease-in-out;
+    }
+    .shape-1 { width: 280px; height: 280px; background: #FFD23F; top: 5%; left: -4%; }
+    .shape-2 { width: 320px; height: 320px; background: #6C5CE7; bottom: 5%; right: -4%; animation-delay: 2s; }
+    .shape-3 { width: 240px; height: 240px; background: #2EC4B6; bottom: 15%; left: 8%; animation-delay: 4s; }
+
+    @keyframes float {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(28px) scale(1.08); }
+    }
+
+    .lesson-container {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 6px solid #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .lesson-header {
+      background: #FFFFFF;
+      border-bottom: 4px solid #F0F4F8;
+      padding: 16px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .lesson-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: #FFEBEF;
+      color: var(--primary);
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .progress-bar {
+      width: 180px;
+      height: 12px;
+      background: #EAEFF5;
+      border-radius: 50px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, var(--secondary), #00D2FF);
+      border-radius: 50px;
+      transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .sound-btn {
+      background: #F1F3F9;
+      border: none;
+      font-size: 1.25rem;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .sound-btn:hover { transform: scale(1.1); }
+
+    /* Audio Player Bar */
+    .audio-bar {
+      background: linear-gradient(90deg, #E8F5FF, #FFF0F6);
+      padding: 12px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 3px dashed #D8E2EC;
+    }
+
+    .audio-label {
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: #3A4750;
+    }
+
+    audio {
+      height: 38px;
+      max-width: 100%;
+      outline: none;
+    }
+
+    /* Slides */
+    .slides-container {
+      padding: 28px;
+      min-height: 440px;
+    }
+
+    .slide {
+      display: none;
+      animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards;
+    }
+    .slide.active { display: block; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2.slide-title {
+      text-align: center;
+      font-size: 1.7rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: #2B2D42;
+    }
+
+    p.slide-subtitle {
+      text-align: center;
+      font-size: 1.05rem;
+      color: #6C757D;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    /* Intro Slide */
+    .intro-card {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .big-emoji {
+      font-size: 4.5rem;
+      display: inline-block;
+      animation: bounce 2s infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .intro-tags {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 22px 0;
+    }
+
+    .tag-pill {
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .t-b { background: #FFE3E3; color: #C92A2A; }
+    .t-l { background: #D3F9D8; color: #2B8A3E; }
+    .t-t { background: #FFF3BF; color: #E67700; }
+
+    /* Exercise 1: Order the Pictures */
+    .order-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .order-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .pic-card {
+      background: #F8FAFC;
+      border: 4px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-align: center;
+    }
+
+    .pic-card:hover:not(.locked) {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--secondary);
+    }
+
+    .pic-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .pic-caption {
+      margin-top: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #3A4750;
+    }
+
+    .step-badge {
+      position: absolute;
+      top: -12px;
+      right: -10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--secondary);
+      color: #FFF;
+      font-weight: 900;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      border: 3px solid #FFF;
+      transform: scale(0);
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .pic-card.selected .step-badge { transform: scale(1); }
+    .pic-card.selected { border-color: var(--secondary); background: #EDF6FF; }
+    .pic-card.correct { border-color: var(--success); background: #E6FCF5; }
+    .pic-card.correct .step-badge { background: var(--success); transform: scale(1); }
+    .pic-card.wrong { border-color: var(--danger); background: #FFF5F5; animation: shake 0.35s; }
+    .pic-card.wrong .step-badge { background: var(--danger); transform: scale(1); }
+    .pic-card.locked { cursor: default; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .order-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Exercise 2: Multiple Choice Quiz */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-card {
+      background: #F8FAFC;
+      border: 3px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 16px 20px;
+    }
+
+    .q-text {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #2B2D42;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 16px;
+      border: 3px solid #CBD5E1;
+      background: #FFFFFF;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--secondary);
+      background: #F0F7FF;
+      transform: translateY(-2px);
+    }
+
+    .opt-btn.correct {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+      animation: shake 0.35s;
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    /* Buttons & Footer */
+    .btn {
+      padding: 12px 26px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-3px) scale(1.03); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+    .btn-primary { background: var(--primary); color: #FFF; }
+    .btn-secondary { background: var(--secondary); color: #FFF; }
+    .btn-success { background: var(--success); color: #FFF; }
+    .btn-light { background: #E2E8F0; color: #334155; }
+
+    .lesson-footer {
+      padding: 16px 28px;
+      background: #F8FAFC;
+      border-top: 3px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Toast feedback */
+    #toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      background: #2B2D42;
+      color: #FFF;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1000;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Results */
+    .result-box {
+      text-align: center;
+      padding: 20px;
+    }
+    .score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2EC4B6, #4D96FF);
+      color: #FFF;
+      font-size: 2.3rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 18px auto;
+      box-shadow: 0 10px 25px rgba(46, 196, 182, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+  <div class="bg-shape shape-3"></div>
+  <div id="toast">Awesome!</div>
+
+  <div class="lesson-container">
+    <!-- Header -->
+    <div class="lesson-header">
+      <div class="lesson-title">
+        <span>🥪</span>
+        <span>BLT Listening</span>
+        <span class="badge">Imperatives</span>
+      </div>
+      <div class="header-controls">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <button class="sound-btn" id="soundToggle" title="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <!-- Persistent Audio Player -->
+    <div class="audio-bar">
+      <span class="audio-label">🎧 Listen to Todd &amp; Meg:</span>
+      <audio controls src="imperatives.mp3"></audio>
+    </div>
+
+    <!-- Slides -->
+    <div class="slides-container">
+
+      <!-- Slide 1: Intro -->
+      <div class="slide active" id="slide-0">
+        <div class="intro-card">
+          <div class="big-emoji">🥪</div>
+          <h2 class="slide-title">Let's Make a BLT Sandwich!</h2>
+          <p class="slide-subtitle">Press ▶ Play above, listen to Meg's recipe, and complete 2 fun tasks.</p>
+          <div class="intro-tags">
+            <span class="tag-pill t-b">🥓 B = Bacon</span>
+            <span class="tag-pill t-l">🥬 L = Lettuce</span>
+            <span class="tag-pill t-t">🍅 T = Tomato</span>
+          </div>
+          <button class="btn btn-primary" onclick="nextSlide()">Start Exercise 1 →</button>
+        </div>
+      </div>
+
+      <!-- Slide 2: Exercise 1 (Put pictures in order) -->
+      <div class="slide" id="slide-1">
+        <h2 class="slide-title">1. Put the Recipe in Order!</h2>
+        <p class="slide-subtitle">Click the pictures from <b>1 to 6</b> in the exact order Meg says in the audio.</p>
+
+        <div class="order-grid" id="orderGrid"></div>
+
+        <div class="order-actions">
+          <button class="btn btn-light" id="resetOrderBtn" onclick="resetOrderSelection()">↺ Clear Numbers</button>
+          <button class="btn btn-success" id="checkOrderBtn" onclick="checkOrder()" disabled>Check Order ✓</button>
+        </div>
+      </div>
+
+      <!-- Slide 3: Exercise 2 (Quiz) -->
+      <div class="slide" id="slide-2">
+        <h2 class="slide-title">2. Listen &amp; Choose!</h2>
+        <p class="slide-subtitle">Pick the right answer. Each answer locks right away!</p>
+
+        <div class="quiz-list" id="quizList"></div>
+      </div>
+
+      <!-- Slide 4: Final Score -->
+      <div class="slide" id="slide-3">
+        <div class="result-box">
+          <div class="big-emoji">🏆</div>
+          <h2 class="slide-title">Great Job, Chef!</h2>
+          <p class="slide-subtitle">You finished the BLT listening lesson.</p>
+          <div class="score-circle" id="finalScore">0 / 11</div>
+          <p id="finalMsg" style="font-size:1.15rem; font-weight:800; margin-bottom:20px; color:#3A4750;"></p>
+          <button class="btn btn-secondary" onclick="location.reload()">↺ Replay Lesson</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="lesson-footer">
+      <button class="btn btn-light" id="prevBtn" onclick="prevSlide()" disabled>← Back</button>
+      <span id="slideCounter" style="font-weight:900; color:#64748B;">Slide 1 / 4</span>
+      <button class="btn btn-secondary" id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 4;
+    let soundOn = true;
+
+    let orderScore = 0;
+    let orderChecked = false;
+    let quizScore = 0;
+    let quizAnswered = 0;
+
+    // Web Audio chimes
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+
+    function playTone(freq, type, duration) {
+      if (!soundOn) return;
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playSuccess() {
+      playTone(523.25, 'sine', 0.15);
+      setTimeout(() => playTone(659.25, 'sine', 0.18), 100);
+      setTimeout(() => playTone(783.99, 'sine', 0.25), 200);
+    }
+
+    function playError() {
+      playTone(220, 'triangle', 0.22);
+    }
+
+    function showToast(msg, color = '#2B2D42') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = color;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1400);
+    }
+
+    document.getElementById('soundToggle').onclick = () => {
+      soundOn = !soundOn;
+      document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+    };
+
+    // Exercise 1 Data (correctOrder matches 1.jpeg - 6.jpeg)
+    const steps = [
+      { id: 1, img: '1.jpeg', label: 'Slice the tomatoes' },
+      { id: 2, img: '2.jpeg', label: 'Toast the bread' },
+      { id: 3, img: '3.jpeg', label: 'Spread mayonnaise' },
+      { id: 4, img: '4.jpeg', label: 'Fry the bacon' },
+      { id: 5, img: '5.jpeg', label: 'Put together & add lettuce' },
+      { id: 6, img: '6.jpeg', label: 'Cut in half & serve' }
+    ];
+
+    // Shuffle array so pictures appear mixed
+    const shuffledSteps = [...steps].sort(() => Math.random() - 0.5);
+    let selectedOrder = [];
+
+    function renderOrderGrid() {
+      const grid = document.getElementById('orderGrid');
+      grid.innerHTML = '';
+      shuffledSteps.forEach(step => {
+        const card = document.createElement('div');
+        card.className = 'pic-card';
+        card.dataset.id = step.id;
+        card.innerHTML = `
+          <div class="step-badge"></div>
+          <img src="${step.img}" alt="${step.label}">
+          <div class="pic-caption">${step.label}</div>
+        `;
+        card.onclick = () => toggleSelectCard(card, step.id);
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleSelectCard(card, id) {
+      if (orderChecked) return;
+      const idx = selectedOrder.indexOf(id);
+      if (idx !== -1) {
+        selectedOrder.splice(idx, 1);
+      } else if (selectedOrder.length < 6) {
+        selectedOrder.push(id);
+        playTone(440 + selectedOrder.length * 40, 'sine', 0.08);
+      }
+      updateOrderBadges();
+    }
+
+    function updateOrderBadges() {
+      document.querySelectorAll('.pic-card').forEach(card => {
+        const id = Number(card.dataset.id);
+        const pos = selectedOrder.indexOf(id);
+        const badge = card.querySelector('.step-badge');
+        if (pos !== -1) {
+          card.classList.add('selected');
+          badge.textContent = pos + 1;
+        } else {
+          card.classList.remove('selected');
+          badge.textContent = '';
+        }
+      });
+      document.getElementById('checkOrderBtn').disabled = selectedOrder.length !== 6;
+    }
+
+    function resetOrderSelection() {
+      if (orderChecked) return;
+      selectedOrder = [];
+      updateOrderBadges();
+    }
+
+    function checkOrder() {
+      if (orderChecked || selectedOrder.length !== 6) return;
+      orderChecked = true;
+      orderScore = 0;
+
+      document.querySelectorAll('.pic-card').forEach(card => {
+        const id = Number(card.dataset.id);
+        const chosenPos = selectedOrder.indexOf(id) + 1;
+        card.classList.add('locked');
+        card.classList.remove('selected');
+        if (chosenPos === id) {
+          card.classList.add('correct');
+          orderScore++;
+        } else {
+          card.classList.add('wrong');
+          card.querySelector('.step-badge').textContent = `${chosenPos} (→${id})`;
+        }
+      });
+
+      document.getElementById('checkOrderBtn').disabled = true;
+      document.getElementById('resetOrderBtn').disabled = true;
+
+      if (orderScore === 6) {
+        playSuccess();
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        showToast('Perfect 6/6! Amazing! 🎉', '#2EC4B6');
+      } else {
+        playError();
+        showToast(`You got ${orderScore}/6 in the right spot!`, '#FFB020');
+      }
+      updateNavButtons();
+    }
+
+    // Exercise 2 Data (Multiple Choice)
+    const quizData = [
+      {
+        q: '1. What does "BLT" stand for?',
+        options: ['Bread, Lemon, Tomato', 'Bacon, Lettuce, Tomato', 'Butter, Lettuce, Toast'],
+        answer: 1
+      },
+      {
+        q: '2. What do you do right AFTER slicing the tomatoes?',
+        options: ['Toast the bread', 'Fry the bacon', 'Cut it in half'],
+        answer: 0
+      },
+      {
+        q: '3. What do you spread on the toast?',
+        options: ['Ketchup', 'Butter', 'Mayonnaise'],
+        answer: 2
+      },
+      {
+        q: '4. What do you serve with the sandwich?',
+        options: ['Soup or salad', 'Chips or fruit', 'Pasta or rice'],
+        answer: 1
+      },
+      {
+        q: '5. Which verb does Meg use for the bacon?',
+        options: ['Fry', 'Boil', 'Slice'],
+        answer: 0
+      }
+    ];
+
+    function renderQuiz() {
+      const list = document.getElementById('quizList');
+      list.innerHTML = '';
+      quizData.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'q-card';
+        card.innerHTML = `<div class="q-text">${item.q}</div><div class="options-row"></div>`;
+        const row = card.querySelector('.options-row');
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn';
+          btn.textContent = optText;
+          btn.onclick = () => {
+            const allBtns = row.querySelectorAll('.opt-btn');
+            allBtns.forEach(b => b.disabled = true);
+            quizAnswered++;
+
+            if (oIdx === item.answer) {
+              btn.classList.add('correct');
+              quizScore++;
+              playSuccess();
+              confetti({ particleCount: 40, spread: 55, origin: { y: 0.7 } });
+              showToast('Spot on! ⭐', '#2EC4B6');
+            } else {
+              btn.classList.add('wrong');
+              allBtns[item.answer].classList.add('correct');
+              playError();
+              showToast('Nice try! Check the green one.', '#FF5E7E');
+            }
+            updateNavButtons();
+          };
+          row.appendChild(btn);
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    // Navigation
+    function showSlide(n) {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      document.getElementById(`slide-${n}`).classList.add('active');
+      currentSlide = n;
+
+      document.getElementById('progressFill').style.width = `${((n + 1) / totalSlides) * 100}%`;
+      document.getElementById('slideCounter').textContent = `Slide ${n + 1} / ${totalSlides}`;
+
+      if (n === 3) {
+        const total = orderScore + quizScore;
+        document.getElementById('finalScore').textContent = `${total} / 11`;
+        document.getElementById('finalMsg').textContent =
+          total >= 9 ? 'Superstar listener! You know how to make a BLT!' :
+          total >= 6 ? 'Good job! You understood most of the recipe!' :
+          'Nice effort! Listen one more time and try again!';
+        playSuccess();
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.55 } });
+      }
+      updateNavButtons();
+    }
+
+    function updateNavButtons() {
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      const nextBtn = document.getElementById('nextBtn');
+      if (currentSlide === totalSlides - 1) {
+        nextBtn.style.visibility = 'hidden';
+      } else {
+        nextBtn.style.visibility = 'visible';
+        if (currentSlide === 1) nextBtn.disabled = !orderChecked;
+        else if (currentSlide === 2) nextBtn.disabled = quizAnswered < quizData.length;
+        else nextBtn.disabled = false;
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) showSlide(currentSlide - 1);
+    }
+
+    // Init
+    renderOrderGrid();
+    renderQuiz();
+    updateNavButtons();
+  </script>
+</body>
+</html>
